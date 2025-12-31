@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digimon Vital Companion</title>
+    <style>
+        body { background: #121212; color: white; font-family: 'Courier New', Courier, monospace; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        .card { background: #1e1e1e; border: 2px solid #00ffcc; border-radius: 15px; padding: 20px; width: 300px; text-align: center; box-shadow: 0 0 20px #00ffcc55; }
+        input, button { width: 100%; padding: 10px; margin-top: 10px; border-radius: 5px; border: none; }
+        button { background: #00ffcc; color: black; font-weight: bold; cursor: pointer; }
+        button:hover { background: #00cca3; }
+        #response { margin-top: 20px; font-size: 0.9em; line-height: 1.4; color: #ccc; }
+        .pixel-art { width: 100px; height: 100px; background: #333; margin: 10px auto; display: flex; align-items: center; justify-content: center; border: 2px dashed #555; }
+    </style>
+</head>
+<body>
+
+    <h1>DIGIMON VITAL AI</h1>
+    
+    <div class="card">
+        <div class="pixel-art">👾</div>
+        <h2 id="digi-name">???</h2>
+        <p id="digi-trait">Personalidad: Desconocida</p>
+        
+        <button onclick="generateDigimon()">GENERAR COMPAÑERO</button>
+    </div>
+
+    <div id="response">Haz clic para despertar a tu compañero...</div>
+
+    <script>
+        // NUNCA dejes tu API KEY fija aquí si vas a publicar en serio.
+        // Por ahora, la guardamos en una variable para la prueba.
+        const DEEPSEEK_API_KEY = "sk-ee174a733b304d2c94c51f063074d239"; 
+
+        async function generateDigimon() {
+            const responseDiv = document.getElementById('response');
+            const nameElt = document.getElementById('digi-name');
+            const traitElt = document.getElementById('digi-trait');
+            
+            responseDiv.innerText = "Conectando con la Red Digital...";
+
+            try {
+                const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${DEEPSEEK_API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: "deepseek-chat",
+                        messages: [
+                            { role: "system", content: "Eres un generador de Digimons. Crea un nombre original y una personalidad corta y única (máximo 20 palabras) para un Digimon compañero." },
+                            { role: "user", content: "Genera un Digimon nuevo." }
+                        ],
+                        temperature: 0.9
+                    })
+                });
+
+                const data = await response.json();
+                const aiText = data.choices[0].message.content;
+                
+                // Intentamos separar nombre de personalidad (asumiendo que la IA los da)
+                responseDiv.innerText = aiText;
+                
+                // Efecto visual simple
+                nameElt.innerText = "¡Nuevo Compañero!";
+                traitElt.innerText = "Sincronización completa.";
+
+            } catch (error) {
+                responseDiv.innerText = "Error: No se pudo acceder al Mundo Digital.";
+                console.error(error);
+            }
+        }
+    </script>
+</body>
+</html>
